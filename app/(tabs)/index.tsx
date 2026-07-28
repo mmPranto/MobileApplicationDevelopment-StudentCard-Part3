@@ -1,98 +1,141 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
-
+import SearchBar from "@/components/search-bar";
+import StudentDetail from "@/components/student-detail";
+import StudentItem from "@/components/student-item";
+import { Student, STUDENTS } from "@/data/student";
+import { useState } from "react";
+import { FlatList,ScrollView,StyleSheet, View,Text, TouchableOpacity } from "react-native";
+// import { FlatList } from "react-native-reanimated/lib/typescript/Animated";
+// import { ScrollView } from "react-native-reanimated/lib/typescript/Animated";
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [query, setQuery] = useState<string>("");
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
+  const handleSelect = (student: Student) => {
+    setSelectedStudent((prev)=>(prev?.id === student.id? null:student));
+  };
+  const filtered = STUDENTS.filter((s) => {
+    const matchesQuery = s.name.toLowerCase().includes(query.toLowerCase()) || s.department.toLowerCase().includes(query.toLowerCase());
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    const matchesDepartment = selectedDepartment === "ALL" || s.department === selectedDepartment;
+
+    return matchesQuery && matchesDepartment;
+    // return (
+    //   s.name.toLowerCase().includes(query.toLowerCase()) || s.department.toLowerCase().includes(query.toLowerCase())
+    // );
+  });
+  return (
+    <ScrollView style={styles.container}>
+      <View style={styles.titleBar}>
+        <Text style={styles.title}>StudentDirectory</Text>
+      </View>
+      <View style={styles.tabContainer}>
+        {["ALL", "Computer Science", "Software Engineering"].map((dept) => {
+          const isActive = selectedDepartment === dept;
+          return (
+            <TouchableOpacity
+              key={dept}
+              style={[styles.tabButton, isActive && styles.tabButtonActive]}
+              onPress={()=>setSelectedDepartment(dept)}
+            >
+              <Text style={[styles.tabText, isActive && styles.tabTextActive]}>{ dept}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <SearchBar value={query} onChangeText={setQuery} />
+      
+
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <StudentItem student={item} onPress={handleSelect} isSelected={selectedStudent?.id===item.id} />}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>No Students match &quot;{query}&quot;</Text>
+          </View>
+        }
+      />
+      {selectedStudent && <StudentDetail student={selectedStudent}/>}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex:1,
+  },
   titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap:8,
   },
   stepContainer: {
     gap: 8,
-    marginBottom: 8,
+    marginBottom:8,
   },
   reactLogo: {
     height: 178,
     width: 290,
     bottom: 0,
     left: 0,
-    position: 'absolute',
+    position:"absolute",
   },
+
+  titleBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor:"#0D1F4E",
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  count: {
+    fontSize: 12,
+    color:"#CCFBF1"
+  },
+  empty: {
+    padding: 40,
+    alignItems:"center",
+  },
+  emptyText: {
+    fontSize: 14,
+    color:"#94A3B8",
+  },
+
+  // new for task
+  tabContainer: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+    gap:8,
+  },
+  tabButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: "#F1F5F9",
+    borderWidth: 1,
+    borderColor:"#CBD5E1",
+  },
+  tabButtonActive: {
+    backgroundColor: "#0D1F4E",
+    borderColor:"#0D1F4E"
+  },
+  tabText: {
+    fontSize: 13,
+    color: "#64748B",
+    fontWeight:"500",
+  },
+  tabTextActive: {
+    color:"#FFFFFF",
+  }
+
 });
