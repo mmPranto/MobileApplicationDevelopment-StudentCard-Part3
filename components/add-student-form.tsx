@@ -1,6 +1,6 @@
-import { ScrollView,StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { Student } from "@/data/student";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormField from "./form-field";
 
 interface AddStudentFormProps {
@@ -22,38 +22,33 @@ interface FormErrors {
   bio?: string;
 }
 
-function validateForm(data: FormData): FormErrors{
-    const newErrors: FormErrors = {};
+function validateForm(data: FormData): FormErrors {
+  const newErrors: FormErrors = {};
 
-    if (data.name.trim().length === 0) {
-        newErrors.name = "Name is required";
-    }
-    else if (data.name.trim().length < 3) {
-        newErrors.name = "Name must be atleast 3 characters.";
-    }
+  if (data.name.trim().length === 0) {
+    newErrors.name = "Name is required";
+  } else if (data.name.trim().length < 3) {
+    newErrors.name = "Name must be atleast 3 characters.";
+  }
 
-    const idPattern = /^\d{2}-\d{5}-\s$/;
-    if (data.studentId.trim().length === 0) {
-        newErrors.studentId = "Student Id is required";
-    }
-    else if (!idPattern.test(data.studentId.trim())) {
-        newErrors.studentId = "Format must be in NN-NNNNN-N (e.g. 22-12345-1).";
-    }
+  const idPattern = /^\d{2}-\d{5}-\s$/;
+  if (data.studentId.trim().length === 0) {
+    newErrors.studentId = "Student Id is required";
+  } else if (!idPattern.test(data.studentId.trim())) {
+    newErrors.studentId = "Format must be in NN-NNNNN-N (e.g. 22-12345-1).";
+  }
 
-    if (data.department.trim().length === 0) {
-        newErrors.department = "Department is required.";
-    }
+  if (data.department.trim().length === 0) {
+    newErrors.department = "Department is required.";
+  }
 
-    if (data.bio.trim().length === 0) {
-        newErrors.bio = "Bio is required";
-    }
-    else if (data.bio.trim().length < 10) {
-        newErrors.bio = "Bio must be atleast 10 characters.";
-    }
+  if (data.bio.trim().length === 0) {
+    newErrors.bio = "Bio is required";
+  } else if (data.bio.trim().length < 10) {
+    newErrors.bio = "Bio must be atleast 10 characters.";
+  }
 
-
-
-    return newErrors;
+  return newErrors;
 }
 
 export default function AddStudentForm({
@@ -73,6 +68,16 @@ export default function AddStudentForm({
   const updateField = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
+
+  useEffect(() => {
+    const newErrors = validateForm(formData);
+    setErrors(newErrors);
+  }, [formData]);
+
+  const isFormValid =
+    Object.keys(errors).length === 0 &&
+    formData.name.length > 0 &&
+    formData.studentId.length > 0;
 
   return (
     <ScrollView style={styles.container}>
