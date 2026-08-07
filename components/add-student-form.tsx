@@ -1,4 +1,10 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+} from "react-native";
 import { Student } from "@/data/student";
 import { useEffect, useState } from "react";
 import FormField from "./form-field";
@@ -31,7 +37,7 @@ function validateForm(data: FormData): FormErrors {
     newErrors.name = "Name must be atleast 3 characters.";
   }
 
-  const idPattern = /^\d{2}-\d{5}-\s$/;
+  const idPattern = /^\d{2}-\d{5}-\d{1}$/;
   if (data.studentId.trim().length === 0) {
     newErrors.studentId = "Student Id is required";
   } else if (!idPattern.test(data.studentId.trim())) {
@@ -69,10 +75,10 @@ export default function AddStudentForm({
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const markTouched = (field: keyof FormData) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-  }
+  };
   const getFieldError = (field: keyof FormErrors) => {
     return touched[field] || submitAttempted ? errors[field] : undefined;
-  }
+  };
 
   const [submitTrigger, setSubmitTrigger] = useState(false);
 
@@ -85,15 +91,12 @@ export default function AddStudentForm({
       bio: true,
     }));
 
-
     setSubmitAttempted(true);
 
     if (isFormValid) {
       setIsSubmitting(true);
       setSubmitTrigger(true);
-
     }
-
   };
 
   const updateField = (field: keyof FormData, value: string) => {
@@ -130,7 +133,7 @@ export default function AddStudentForm({
     return () => {
       clearTimeout(timeoutId);
     };
-  },[submitTrigger]);
+  }, [submitTrigger]);
 
   const isFormValid =
     Object.keys(errors).length === 0 &&
@@ -148,40 +151,40 @@ export default function AddStudentForm({
         label="Full Name"
         value={formData.name}
         onChangeText={(text) => updateField("name", text)}
-        onBlur={()=>markTouched("name")}
+        onBlur={() => markTouched("name")}
         placeholder="e.g. Ashraful Haque"
-        error={touched.name? errors.name:undefined}
+        error={touched.name ? errors.name : undefined}
       />
       <FormField
         label="Student ID"
         value={formData.studentId}
         onChangeText={(text) => updateField("studentId", text)}
-        onBlur={()=>markTouched("studentId")}
+        onBlur={() => markTouched("studentId")}
         placeholder="e.g. 22-12345-1"
         autoCapitalize="none"
-        error={touched.studentId?errors.studentId:undefined}
+        error={touched.studentId ? errors.studentId : undefined}
       />
       <FormField
         label="Department"
         value={formData.department}
         onChangeText={(text) => updateField("department", text)}
-        onBlur={()=>markTouched("department")}
+        onBlur={() => markTouched("department")}
         placeholder="e.g. Computer Science"
-        error={touched.department?errors.department:undefined}
+        error={touched.department ? errors.department : undefined}
       />
       <FormField
         label="Bio"
         value={formData.bio}
         onChangeText={(text) => updateField("bio", text)}
-        onBlur={()=>markTouched("bio")}
+        onBlur={() => markTouched("bio")}
         placeholder="A short sentence about yourself..."
-        error={touched.bio?errors.bio:undefined}
+        error={touched.bio ? errors.bio : undefined}
       />
       <FormField
         label="Skills (comma-separated)"
         value={formData.skillsText}
         onChangeText={(text) => updateField("skillsText", text)}
-        onBlur={()=>markTouched("skillsText")}
+        onBlur={() => markTouched("skillsText")}
         placeholder="e.g. React Native, TypeScript, Figma"
         autoCapitalize="none"
       />
@@ -189,12 +192,12 @@ export default function AddStudentForm({
       <Pressable
         style={[styles.button, !isFormValid && styles.buttonDisabled]}
         onPress={handleSubmitPress}
-        disabled={!isFormValid||isSubmitting}
+        disabled={!isFormValid || isSubmitting}
       >
         {isSubmitting ? (
-          <ActivityIndicator color="#FFFFFF"/>
+          <ActivityIndicator color="#FFFFFF" />
         ) : (
-            <Text style={styles.buttonText}>Join Directory</Text>
+          <Text style={styles.buttonText}>Join Directory</Text>
         )}
       </Pressable>
     </ScrollView>
@@ -225,14 +228,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: "center",
     marginTop: 8,
-    marginBottom:32,
+    marginBottom: 32,
   },
   buttonDisabled: {
-    backgroundColor:"#CBD5E1"
+    backgroundColor: "#CBD5E1",
   },
   buttonText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight:"700",
-  }
+    fontWeight: "700",
+  },
 });

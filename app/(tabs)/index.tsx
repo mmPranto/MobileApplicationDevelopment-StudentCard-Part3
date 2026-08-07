@@ -4,8 +4,8 @@ import StudentDetail from "@/components/student-detail";
 import StudentItem from "@/components/student-item";
 import { Student, STUDENTS } from "@/data/student";
 import { useState } from "react";
-import { FlatList,ScrollView,StyleSheet, View,Text, TouchableOpacity, Pressable } from "react-native";
-
+// import { FlatList,ScrollView,StyleSheet, View,Text, TouchableOpacity, Pressable } from "react-native";
+import { Pressable, Text, StyleSheet, View, FlatList } from "react-native";
 
 export default function HomeScreen() {
   const [query, setQuery] = useState<string>("");
@@ -24,43 +24,26 @@ export default function HomeScreen() {
   }
   
 
-  const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
-  const handleSelect = (student: Student) => {
+  // const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
+ 
+  
+  const filtered = STUDENTS.filter((s) => {
+    return s.name.toLowerCase().includes(query.toLowerCase()) || s.department.toLowerCase().includes(query.toLowerCase());
+  });
+
+   const handleSelect = (student: Student) => {
     setSelectedStudent((prev)=>(prev?.id === student.id? null:student));
   };
-  const filtered = STUDENTS.filter((s) => {
-    const matchesQuery = s.name.toLowerCase().includes(query.toLowerCase()) || s.department.toLowerCase().includes(query.toLowerCase());
-
-    const matchesDepartment = selectedDepartment === "ALL" || s.department === selectedDepartment;
-
-    return matchesQuery && matchesDepartment;
-    // return (
-    //   s.name.toLowerCase().includes(query.toLowerCase()) || s.department.toLowerCase().includes(query.toLowerCase())
-    // );
-  });
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.titleBar}>
         <Text style={styles.title}>StudentDirectory</Text>
         <Pressable onPress={() => setShowForm(true)}>
           <Text style={{color:"#FFFFFF",fontWeight:'700'}}>+Add</Text>
         </Pressable>
       </View>
-      <View style={styles.tabContainer}>
-        {["ALL", "Computer Science", "Software Engineering"].map((dept) => {
-          const isActive = selectedDepartment === dept;
-          return (
-            <TouchableOpacity
-              key={dept}
-              style={[styles.tabButton, isActive && styles.tabButtonActive]}
-              onPress={()=>setSelectedDepartment(dept)}
-            >
-              <Text style={[styles.tabText, isActive && styles.tabTextActive]}>{ dept}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      <SearchBar value={query} onChangeText={setQuery} />
+      
+      <SearchBar value={query} onChangeText={setQuery} ></SearchBar>
       
 
       <FlatList
@@ -74,7 +57,7 @@ export default function HomeScreen() {
         }
       />
       {selectedStudent && <StudentDetail student={selectedStudent}/>}
-    </ScrollView>
+    </View>
   );
 }
 
