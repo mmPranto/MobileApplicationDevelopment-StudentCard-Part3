@@ -1,14 +1,29 @@
+import AddStudentForm from "@/components/add-student-form";
 import SearchBar from "@/components/search-bar";
 import StudentDetail from "@/components/student-detail";
 import StudentItem from "@/components/student-item";
 import { Student, STUDENTS } from "@/data/student";
 import { useState } from "react";
-import { FlatList,ScrollView,StyleSheet, View,Text, TouchableOpacity } from "react-native";
-// import { FlatList } from "react-native-reanimated/lib/typescript/Animated";
-// import { ScrollView } from "react-native-reanimated/lib/typescript/Animated";
+import { FlatList,ScrollView,StyleSheet, View,Text, TouchableOpacity, Pressable } from "react-native";
+
+
 export default function HomeScreen() {
   const [query, setQuery] = useState<string>("");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+
+  const [students, setStudents] = useState<Student[]>(STUDENTS);
+  const [showForm, setShowForm] = useState(false);
+
+  const handleNewStudent = (newStudent: Student) => { 
+    setStudents((prev) => [newStudent, ...prev]);
+    setShowForm(false);
+  };
+
+  if (showForm) {
+    return <AddStudentForm onSubmitSuccess={handleNewStudent} />;
+  }
+  
+
   const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
   const handleSelect = (student: Student) => {
     setSelectedStudent((prev)=>(prev?.id === student.id? null:student));
@@ -27,6 +42,9 @@ export default function HomeScreen() {
     <ScrollView style={styles.container}>
       <View style={styles.titleBar}>
         <Text style={styles.title}>StudentDirectory</Text>
+        <Pressable onPress={() => setShowForm(true)}>
+          <Text style={{color:"#FFFFFF",fontWeight:'700'}}>+Add</Text>
+        </Pressable>
       </View>
       <View style={styles.tabContainer}>
         {["ALL", "Computer Science", "Software Engineering"].map((dept) => {

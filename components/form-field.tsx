@@ -7,6 +7,7 @@ interface FormFieldProps{
     placeholder?: string;
     multiline?: boolean;
     autoCapitalize?: "none" | "sentences" | "words" | "characters";
+    onBlur?: () => void;
 }
 
 export default function FormField({
@@ -16,7 +17,8 @@ export default function FormField({
     error,
     placeholder,
     multiline=false,
-    autoCapitalize="sentences",
+    autoCapitalize = "sentences",
+    onBlur
 }: FormFieldProps) {
     return (
         <View style={styles.container}>
@@ -33,6 +35,7 @@ export default function FormField({
                 placeholderTextColor="#94A3B8"
                 multiline={multiline}
                 autoCapitalize={autoCapitalize}
+                onBlur={onBlur}
             />
             {error ? <Text style={styles.errorText}>{ error}</Text>:null}
         </View>
